@@ -11,19 +11,18 @@
   <style>
     :root {
       --bg-app: #0f172a;
-      --bg-bar: rgba(15, 23, 42, 0.9);
+      --bg-bar: rgba(15, 23, 42, 0.92);
       --accent: #6366f1;
       --accent-soft: rgba(99, 102, 241, 0.12);
       --hero-bg: linear-gradient(135deg, #1e1b4b 0%, #312e81 55%, #4338ca 100%);
       --hero-text: #ffffff;
       --doc-bg: #ffffff;
       --doc-text: #1e293b;
-      --doc-muted: #64748b;
       --quote-bg: #f8fafc;
       --quote-border: #6366f1;
       --pill-bg: #eef2ff;
       --pill-text: #4338ca;
-      --card-border: #e2e8f0;
+      --preview-max: 740px;
     }
 
     body[data-theme="emerald"] {
@@ -60,7 +59,7 @@
     }
 
     body {
-      font-family: 'Plus Jakarta Sans', 'Noto Sans Devanagari', sans-serif;
+      font-family: 'Noto Sans Devanagari', 'Plus Jakarta Sans', sans-serif;
       background: var(--bg-app);
       color: #f8fafc;
       min-height: 100vh;
@@ -79,7 +78,7 @@
     }
 
     .topbar-inner {
-      max-width: 820px;
+      max-width: 880px;
       margin: 0 auto;
       display: flex;
       align-items: center;
@@ -94,7 +93,6 @@
       gap: 10px;
       font-weight: 700;
       font-size: 16px;
-      letter-spacing: -0.01em;
     }
 
     .brand-icon {
@@ -132,6 +130,11 @@
       transform: scale(0.97);
     }
 
+    .btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
     .btn-secondary {
       background: rgba(255, 255, 255, 0.1);
       color: #f8fafc;
@@ -144,9 +147,20 @@
       box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35);
     }
 
+    .btn-danger-sm {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
     /* Collapsible Editor Drawer */
     .drawer {
-      max-width: 820px;
+      max-width: 880px;
       margin: 14px auto 0;
       padding: 0 16px;
       display: none;
@@ -172,7 +186,7 @@
       gap: 12px;
     }
 
-    @media (max-width: 600px) {
+    @media (max-width: 640px) {
       .field-row {
         grid-template-columns: 1fr;
       }
@@ -186,26 +200,56 @@
       margin-bottom: 6px;
     }
 
-    .input, .textarea {
+    .input, .select, .textarea {
       width: 100%;
       background: #0f172a;
       border: 1px solid rgba(255, 255, 255, 0.12);
       border-radius: 10px;
       padding: 10px 12px;
       color: #f8fafc;
-      font-family: 'Plus Jakarta Sans', 'Noto Sans Devanagari', sans-serif;
+      font-family: 'Noto Sans Devanagari', 'Plus Jakarta Sans', sans-serif;
       font-size: 14px;
       outline: none;
     }
 
-    .input:focus, .textarea:focus {
+    .input:focus, .select:focus, .textarea:focus {
       border-color: var(--accent);
     }
 
     .textarea {
-      min-height: 150px;
+      min-height: 145px;
       resize: vertical;
-      line-height: 1.6;
+      line-height: 1.65;
+    }
+
+    .photo-wm-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: #0f172a;
+      border: 1px dashed rgba(255, 255, 255, 0.2);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+
+    .file-label {
+      background: rgba(255, 255, 255, 0.1);
+      color: #f8fafc;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .file-name {
+      font-size: 12px;
+      color: #94a3b8;
+      max-width: 150px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .theme-pills {
@@ -231,75 +275,108 @@
       color: #ffffff;
     }
 
-    /* Document Preview Container */
+    /* Document Preview Stage */
     .stage {
-      max-width: 820px;
+      max-width: 960px;
       margin: 22px auto 0;
       padding: 0 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .size-badge {
+      font-size: 12px;
+      color: #94a3b8;
+      margin-bottom: 10px;
+      background: rgba(255, 255, 255, 0.06);
+      padding: 4px 12px;
+      border-radius: 999px;
     }
 
     .doc-sheet {
       position: relative;
+      width: 100%;
+      max-width: var(--preview-max);
       background: var(--doc-bg);
       color: var(--doc-text);
       border-radius: 20px;
       overflow: hidden;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      transition: max-width 0.25s ease;
     }
 
-    /* Watermark Overlay */
+    /* Watermark Overlay (Text + Photo) */
     .watermark-layer {
       position: absolute;
       inset: 0;
       pointer-events: none;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
+      gap: 14px;
       z-index: 5;
       overflow: hidden;
+      padding: 24px;
+    }
+
+    .watermark-img {
+      max-width: 48%;
+      max-height: 240px;
+      object-fit: contain;
+      opacity: 0.14;
+      user-select: none;
     }
 
     .watermark-text {
-      font-size: clamp(32px, 7vw, 68px);
+      font-size: clamp(28px, 6vw, 60px);
       font-weight: 800;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.04em;
       text-transform: uppercase;
-      color: rgba(15, 23, 42, 0.07);
-      transform: rotate(-32deg);
-      white-space: nowrap;
+      color: rgba(15, 23, 42, 0.08);
+      transform: rotate(-28deg);
+      text-align: center;
+      word-break: break-word;
       user-select: none;
     }
 
     .doc-hero {
       background: var(--hero-bg);
       color: var(--hero-text);
-      padding: 32px 28px;
+      padding: 30px 26px;
     }
 
+    /* Normal letter-spacing prevents Devanagari matra splitting in html2canvas */
     .doc-title {
-      font-size: clamp(24px, 4.5vw, 34px);
+      font-size: clamp(22px, 4.2vw, 32px);
       font-weight: 800;
-      line-height: 1.25;
-      letter-spacing: -0.02em;
+      line-height: 1.35;
+      letter-spacing: normal;
+      word-spacing: normal;
     }
 
     .doc-body {
       position: relative;
       z-index: 2;
-      padding: 28px;
+      padding: 26px;
       display: grid;
       gap: 16px;
       font-size: 16px;
       line-height: 1.8;
+      letter-spacing: normal;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
     }
 
     .doc-heading {
-      font-size: 19px;
+      font-size: 18px;
       font-weight: 700;
       color: #0f172a;
       padding-bottom: 6px;
       border-bottom: 2px solid var(--accent-soft);
-      margin-top: 6px;
+      margin-top: 4px;
+      letter-spacing: normal;
     }
 
     .doc-pill {
@@ -311,19 +388,22 @@
       padding: 5px 12px;
       border-radius: 999px;
       width: fit-content;
+      max-width: 100%;
     }
 
     .doc-quote {
       background: var(--quote-bg);
       border-left: 4px solid var(--quote-border);
-      padding: 14px 18px;
+      padding: 14px 16px;
       border-radius: 0 12px 12px 0;
       font-weight: 600;
       color: #0f172a;
+      word-break: break-word;
     }
 
     .doc-para {
       color: var(--doc-text);
+      word-break: break-word;
     }
 
     @media print {
@@ -331,7 +411,7 @@
         background: #ffffff;
         padding: 0;
       }
-      .topbar, .drawer {
+      .topbar, .drawer, .size-badge {
         display: none !important;
       }
       .stage {
@@ -342,6 +422,7 @@
       .doc-sheet {
         box-shadow: none;
         border-radius: 0;
+        max-width: 100% !important;
       }
     }
   </style>
@@ -369,8 +450,29 @@
           <input id="titleInput" class="input" type="text" value="राजस्थान का सामान्य ज्ञान" placeholder="यहाँ शीर्षक लिखें..." />
         </div>
         <div class="field">
-          <label for="watermarkInput">Watermark (Optional)</label>
-          <input id="watermarkInput" class="input" type="text" placeholder="जैसे: CONFIDENTIAL / DRAFT" />
+          <label for="pageSizeSelect">Page / Print Size</label>
+          <select id="pageSizeSelect" class="select">
+            <option value="a4" selected>A4 — Standard Print (210 × 297 mm)</option>
+            <option value="a5">A5 — Compact / Booklet (148 × 210 mm)</option>
+            <option value="mobile">Mobile View — Compact Portrait (108 × 192 mm)</option>
+            <option value="desktop">Desktop / Wide — A4 Landscape (297 × 210 mm)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="watermarkInput">Text Watermark (Optional)</label>
+          <input id="watermarkInput" class="input" type="text" placeholder="जैसे: CONFIDENTIAL / कोचिंग नाम" />
+        </div>
+        <div class="field">
+          <label>Photo / Logo Watermark (Optional)</label>
+          <div class="photo-wm-box">
+            <label for="watermarkPhotoInput" class="file-label">🖼️ Choose Photo</label>
+            <input id="watermarkPhotoInput" type="file" accept="image/*" style="display:none;" />
+            <span class="file-name" id="photoFileName">No photo selected</span>
+            <button type="button" class="btn-danger-sm" id="removePhotoBtn" style="display:none;">Remove</button>
+          </div>
         </div>
       </div>
 
@@ -397,9 +499,11 @@
   </section>
 
   <main class="stage">
+    <div class="size-badge" id="sizeBadge">Selected Size: A4 — Standard Print</div>
     <article class="doc-sheet" id="documentSheet">
       <div class="watermark-layer" id="watermarkLayer" style="display: none;">
-        <div class="watermark-text" id="watermarkDisplay"></div>
+        <img class="watermark-img" id="watermarkImg" alt="Watermark Logo" style="display: none;" />
+        <div class="watermark-text" id="watermarkDisplay" style="display: none;"></div>
       </div>
       <div class="doc-hero">
         <h1 class="doc-title" id="previewTitle">राजस्थान का सामान्य ज्ञान</h1>
@@ -409,16 +513,55 @@
   </main>
 
   <script>
+    const SIZE_CONFIG = {
+      a4: {
+        label: 'A4 — Standard Print',
+        previewMax: '740px',
+        captureWidth: 740,
+        format: 'a4',
+        orientation: 'portrait'
+      },
+      a5: {
+        label: 'A5 — Compact / Booklet',
+        previewMax: '540px',
+        captureWidth: 540,
+        format: 'a5',
+        orientation: 'portrait'
+      },
+      mobile: {
+        label: 'Mobile View — Compact Portrait',
+        previewMax: '410px',
+        captureWidth: 410,
+        format: [108, 192],
+        orientation: 'portrait'
+      },
+      desktop: {
+        label: 'Desktop / Wide — A4 Landscape',
+        previewMax: '920px',
+        captureWidth: 920,
+        format: 'a4',
+        orientation: 'landscape'
+      }
+    };
+
     const toggleDrawerBtn = document.getElementById('toggleDrawerBtn');
     const editorDrawer = document.getElementById('editorDrawer');
     const titleInput = document.getElementById('titleInput');
+    const pageSizeSelect = document.getElementById('pageSizeSelect');
+    const sizeBadge = document.getElementById('sizeBadge');
     const watermarkInput = document.getElementById('watermarkInput');
+    const watermarkPhotoInput = document.getElementById('watermarkPhotoInput');
+    const photoFileName = document.getElementById('photoFileName');
+    const removePhotoBtn = document.getElementById('removePhotoBtn');
     const contentInput = document.getElementById('contentInput');
     const previewTitle = document.getElementById('previewTitle');
     const previewBody = document.getElementById('previewBody');
     const watermarkLayer = document.getElementById('watermarkLayer');
+    const watermarkImg = document.getElementById('watermarkImg');
     const watermarkDisplay = document.getElementById('watermarkDisplay');
     const downloadPdfBtn = document.getElementById('downloadPdfBtn');
+
+    let watermarkPhotoDataUrl = '';
 
     toggleDrawerBtn.addEventListener('click', () => {
       editorDrawer.classList.toggle('open');
@@ -432,13 +575,54 @@
       });
     });
 
+    pageSizeSelect.addEventListener('change', () => {
+      const cfg = SIZE_CONFIG[pageSizeSelect.value] || SIZE_CONFIG.a4;
+      document.documentElement.style.setProperty('--preview-max', cfg.previewMax);
+      sizeBadge.textContent = `Selected Size: ${cfg.label}`;
+    });
+
+    watermarkPhotoInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        watermarkPhotoDataUrl = ev.target.result;
+        photoFileName.textContent = file.name;
+        removePhotoBtn.style.display = 'inline-block';
+        renderDocument();
+      };
+      reader.readAsDataURL(file);
+    });
+
+    removePhotoBtn.addEventListener('click', () => {
+      watermarkPhotoDataUrl = '';
+      watermarkPhotoInput.value = '';
+      photoFileName.textContent = 'No photo selected';
+      removePhotoBtn.style.display = 'none';
+      renderDocument();
+    });
+
     function renderDocument() {
       previewTitle.textContent = titleInput.value.trim() || 'Untitled Document';
 
-      const wm = watermarkInput.value.trim();
-      if (wm) {
-        watermarkDisplay.textContent = wm;
+      const wmText = watermarkInput.value.trim();
+      const hasPhoto = Boolean(watermarkPhotoDataUrl);
+      const hasText = Boolean(wmText);
+
+      if (hasPhoto || hasText) {
         watermarkLayer.style.display = 'flex';
+        if (hasPhoto) {
+          watermarkImg.src = watermarkPhotoDataUrl;
+          watermarkImg.style.display = 'block';
+        } else {
+          watermarkImg.style.display = 'none';
+        }
+        if (hasText) {
+          watermarkDisplay.textContent = wmText;
+          watermarkDisplay.style.display = 'block';
+        } else {
+          watermarkDisplay.style.display = 'none';
+        }
       } else {
         watermarkLayer.style.display = 'none';
       }
@@ -481,30 +665,63 @@
     contentInput.addEventListener('input', renderDocument);
 
     downloadPdfBtn.addEventListener('click', async () => {
-      const element = document.getElementById('documentSheet');
+      const originalSheet = document.getElementById('documentSheet');
+      const cfg = SIZE_CONFIG[pageSizeSelect.value] || SIZE_CONFIG.a4;
       const safeName = (titleInput.value.trim() || 'document')
         .replace(/[^\w\u0900-\u097F-]+/g, '_')
         .slice(0, 40);
 
       if (typeof html2pdf !== 'undefined') {
-        const originalText = downloadPdfBtn.textContent;
+        const originalBtnText = downloadPdfBtn.textContent;
         downloadPdfBtn.textContent = '⏳ Creating PDF...';
         downloadPdfBtn.disabled = true;
+
+        // Off-screen clone at exact chosen page width so mobile screens never clip text
+        const cloneWrapper = document.createElement('div');
+        cloneWrapper.style.position = 'fixed';
+        cloneWrapper.style.left = '-10000px';
+        cloneWrapper.style.top = '0';
+        cloneWrapper.style.width = `${cfg.captureWidth}px`;
+        cloneWrapper.style.background = '#ffffff';
+        cloneWrapper.style.zIndex = '-1';
+
+        const clonedSheet = originalSheet.cloneNode(true);
+        clonedSheet.style.width = `${cfg.captureWidth}px`;
+        clonedSheet.style.maxWidth = `${cfg.captureWidth}px`;
+        clonedSheet.style.borderRadius = '0';
+        clonedSheet.style.boxShadow = 'none';
+
+        cloneWrapper.appendChild(clonedSheet);
+        document.body.appendChild(cloneWrapper);
+
         try {
+          if (document.fonts && document.fonts.ready) {
+            await document.fonts.ready;
+          }
           await html2pdf()
             .set({
-              margin: [10, 10, 10, 10],
-              filename: `${safeName}.pdf`,
+              margin: [8, 8, 8, 8],
+              filename: `${safeName}_${pageSizeSelect.value}.pdf`,
               image: { type: 'jpeg', quality: 0.98 },
-              html2canvas: { scale: 2, useCORS: true },
-              jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+              html2canvas: {
+                scale: 2,
+                useCORS: true,
+                width: cfg.captureWidth,
+                windowWidth: cfg.captureWidth
+              },
+              jsPDF: {
+                unit: 'mm',
+                format: cfg.format,
+                orientation: cfg.orientation
+              }
             })
-            .from(element)
+            .from(clonedSheet)
             .save();
         } catch (err) {
           window.print();
         } finally {
-          downloadPdfBtn.textContent = originalText;
+          document.body.removeChild(cloneWrapper);
+          downloadPdfBtn.textContent = originalBtnText;
           downloadPdfBtn.disabled = false;
         }
       } else {
