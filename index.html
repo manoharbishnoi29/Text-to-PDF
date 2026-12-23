@@ -147,6 +147,24 @@
       box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35);
     }
 
+    .btn-chip {
+      background: rgba(255, 255, 255, 0.1);
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-chip:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
     .btn-danger-sm {
       background: rgba(239, 68, 68, 0.16);
       color: #fca5a5;
@@ -200,6 +218,25 @@
       margin-bottom: 6px;
     }
 
+    .label-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+
+    .label-bar label {
+      margin-bottom: 0;
+    }
+
+    .hint-text {
+      font-size: 11px;
+      color: #94a3b8;
+      margin-top: 6px;
+    }
+
     .input, .select, .textarea {
       width: 100%;
       background: #0f172a;
@@ -217,7 +254,7 @@
     }
 
     .textarea {
-      min-height: 145px;
+      min-height: 175px;
       resize: vertical;
       line-height: 1.65;
     }
@@ -344,12 +381,35 @@
     .doc-hero {
       background: var(--hero-bg);
       color: var(--hero-text);
-      padding: 30px 26px;
+      padding: 28px 26px;
     }
 
-    /* Normal letter-spacing prevents Devanagari matra splitting in html2canvas */
     .doc-title {
       font-size: clamp(22px, 4.2vw, 32px);
+      font-weight: 800;
+      line-height: 1.35;
+      letter-spacing: normal;
+      word-spacing: normal;
+    }
+
+    /* Multiple Section Banner Headings inside Document */
+    .doc-section-banner {
+      background: var(--hero-bg);
+      color: var(--hero-text);
+      padding: 16px 20px;
+      border-radius: 14px;
+      margin-top: 10px;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14);
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+
+    .doc-section-banner:first-child {
+      margin-top: 0;
+    }
+
+    .doc-section-banner-title {
+      font-size: clamp(19px, 3.6vw, 25px);
       font-weight: 800;
       line-height: 1.35;
       letter-spacing: normal;
@@ -361,7 +421,7 @@
       z-index: 2;
       padding: 26px;
       display: grid;
-      gap: 16px;
+      gap: 15px;
       font-size: 16px;
       line-height: 1.8;
       letter-spacing: normal;
@@ -377,6 +437,8 @@
       border-bottom: 2px solid var(--accent-soft);
       margin-top: 4px;
       letter-spacing: normal;
+      page-break-after: avoid;
+      break-after: avoid;
     }
 
     .doc-pill {
@@ -446,8 +508,8 @@
     <div class="drawer-card">
       <div class="field-row">
         <div class="field">
-          <label for="titleInput">Document Title</label>
-          <input id="titleInput" class="input" type="text" value="राजस्थान का सामान्य ज्ञान" placeholder="यहाँ शीर्षक लिखें..." />
+          <label for="titleInput">Main Top Heading (खाली छोड़ने पर छुप जाएगी)</label>
+          <input id="titleInput" class="input" type="text" value="राजस्थान का सामान्य ज्ञान" placeholder="मुख्य शीर्षक (वैकल्पिक)..." />
         </div>
         <div class="field">
           <label for="pageSizeSelect">Page / Print Size</label>
@@ -487,13 +549,21 @@
       </div>
 
       <div class="field">
-        <label for="contentInput">Paste Your Text</label>
-        <textarea id="contentInput" class="textarea" placeholder="अपना टेक्स्ट यहाँ पेस्ट करें...">पेज 1 - राजस्थान का सामान्य ज्ञान (प्रारंभिक परिचय व पाषाण काल)
+        <div class="label-bar">
+          <label for="contentInput">Paste Your Text</label>
+          <button type="button" class="btn-chip" id="insertHeadingBtn">➕ नई हेडिंग जोड़ें (#)</button>
+        </div>
+        <textarea id="contentInput" class="textarea" placeholder="अपना टेक्स्ट यहाँ पेस्ट करें... नई बड़ी हेडिंग के लिए लाइन के शुरू में # लगाएं"># इतिहास
+पेज 1 - राजस्थान का प्रारंभिक परिचय व पाषाण काल
 दोहे / उद्धरण:
 "दीधा निज गुण देवता, रिखियां दी आसीसं। जिण दिन सिरजी मरुधरा, सोणी नायो सीस।।"
-"दीधा नहीं जो देवता, लुठापण ही लीण। इन्दर भाग्यौ आंतरै, अब लग बरखाहीन।।"
 महत्वपूर्ण बिंदु:
-राजस्थान भारत का क्षेत्रफल की दृष्टि से सबसे बड़ा राज्य है।</textarea>
+राजस्थान भारत का क्षेत्रफल की दृष्टि से सबसे बड़ा राज्य है।
+
+# राजनीति विज्ञान
+राज्यपाल व विधानसभा का सामान्य परिचय:
+भारत के संविधान के भाग-6 में राज्य सरकार की कार्यपालिका व विधायिका का उल्लेख है।</textarea>
+        <div class="hint-text">टिप: जहाँ भी नई मुख्य हेडिंग (जैसे <b># राजनीति</b>) चाहिए, लाइन के शुरू में <b>#</b> लिखें या ऊपर <b>➕ नई हेडिंग जोड़ें</b> दबाएं।</div>
       </div>
     </div>
   </section>
@@ -505,7 +575,7 @@
         <img class="watermark-img" id="watermarkImg" alt="Watermark Logo" style="display: none;" />
         <div class="watermark-text" id="watermarkDisplay" style="display: none;"></div>
       </div>
-      <div class="doc-hero">
+      <div class="doc-hero" id="docHero">
         <h1 class="doc-title" id="previewTitle">राजस्थान का सामान्य ज्ञान</h1>
       </div>
       <div class="doc-body" id="previewBody"></div>
@@ -547,6 +617,7 @@
     const toggleDrawerBtn = document.getElementById('toggleDrawerBtn');
     const editorDrawer = document.getElementById('editorDrawer');
     const titleInput = document.getElementById('titleInput');
+    const docHero = document.getElementById('docHero');
     const pageSizeSelect = document.getElementById('pageSizeSelect');
     const sizeBadge = document.getElementById('sizeBadge');
     const watermarkInput = document.getElementById('watermarkInput');
@@ -554,6 +625,7 @@
     const photoFileName = document.getElementById('photoFileName');
     const removePhotoBtn = document.getElementById('removePhotoBtn');
     const contentInput = document.getElementById('contentInput');
+    const insertHeadingBtn = document.getElementById('insertHeadingBtn');
     const previewTitle = document.getElementById('previewTitle');
     const previewBody = document.getElementById('previewBody');
     const watermarkLayer = document.getElementById('watermarkLayer');
@@ -581,6 +653,21 @@
       sizeBadge.textContent = `Selected Size: ${cfg.label}`;
     });
 
+    insertHeadingBtn.addEventListener('click', () => {
+      const start = contentInput.selectionStart ?? contentInput.value.length;
+      const end = contentInput.selectionEnd ?? contentInput.value.length;
+      const before = contentInput.value.slice(0, start);
+      const after = contentInput.value.slice(end);
+      const prefix = before.length > 0 && !before.endsWith('\n') ? '\n\n' : (before.endsWith('\n') && !before.endsWith('\n\n') ? '\n' : '');
+      const snippet = `${prefix}# नई हेडिंग\n`;
+      contentInput.value = before + snippet + after;
+      const selectStart = before.length + prefix.length + 2;
+      const selectEnd = selectStart + 'नई हेडिंग'.length;
+      contentInput.focus();
+      contentInput.setSelectionRange(selectStart, selectEnd);
+      renderDocument();
+    });
+
     watermarkPhotoInput.addEventListener('change', (e) => {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
@@ -603,7 +690,13 @@
     });
 
     function renderDocument() {
-      previewTitle.textContent = titleInput.value.trim() || 'Untitled Document';
+      const mainTitle = titleInput.value.trim();
+      if (mainTitle) {
+        previewTitle.textContent = mainTitle;
+        docHero.style.display = 'block';
+      } else {
+        docHero.style.display = 'none';
+      }
 
       const wmText = watermarkInput.value.trim();
       const hasPhoto = Boolean(watermarkPhotoDataUrl);
@@ -635,8 +728,18 @@
         if (!line) return;
 
         let el;
-        if (/^(पेज|अध्याय|भाग|Page|Chapter|Unit)\b/i.test(line)) {
-          el = document.createElement('h2');
+        // Lines starting with '#' create a full colorful section banner heading
+        if (/^#+\s*/.test(line)) {
+          const headingText = line.replace(/^#+\s*/, '').trim();
+          if (!headingText) return;
+          el = document.createElement('div');
+          el.className = 'doc-section-banner';
+          const h2 = document.createElement('h2');
+          h2.className = 'doc-section-banner-title';
+          h2.textContent = headingText;
+          el.appendChild(h2);
+        } else if (/^(पेज|अध्याय|भाग|Page|Chapter|Unit)\b/i.test(line)) {
+          el = document.createElement('h3');
           el.className = 'doc-heading';
           el.textContent = line;
         } else if (line.endsWith(':') || line.endsWith('：')) {
@@ -667,7 +770,8 @@
     downloadPdfBtn.addEventListener('click', async () => {
       const originalSheet = document.getElementById('documentSheet');
       const cfg = SIZE_CONFIG[pageSizeSelect.value] || SIZE_CONFIG.a4;
-      const safeName = (titleInput.value.trim() || 'document')
+      const baseName = titleInput.value.trim() || 'notes';
+      const safeName = baseName
         .replace(/[^\w\u0900-\u097F-]+/g, '_')
         .slice(0, 40);
 
@@ -676,7 +780,6 @@
         downloadPdfBtn.textContent = '⏳ Creating PDF...';
         downloadPdfBtn.disabled = true;
 
-        // Off-screen clone at exact chosen page width so mobile screens never clip text
         const cloneWrapper = document.createElement('div');
         cloneWrapper.style.position = 'fixed';
         cloneWrapper.style.left = '-10000px';
